@@ -27,6 +27,16 @@ exports.addToCard = async (req, res) => {
     }
 };
 
+exports.borrowForUser = async (req, res) => {
+    try {
+        Logger.log('CONTROLLER', 'Borrow book : ' + req.body.bookId + ' for user : ' + req.body.userId);
+        const record = await borrowRecordService.borrowForUser(req.body.userId, req.body.bookId);
+        res.status(201).json(record);
+    } catch (err) {
+        sendError(res, err);
+    }
+};
+
 exports.getOne = async (req, res) => {
     try {
         Logger.log('CONTROLLER', 'Get borrow record with ID : ' + req.params.recordId);

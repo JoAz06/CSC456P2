@@ -32,6 +32,11 @@
                                     <% }) %>
                             </ul>
                         </ul>
+                        <% if (book.isBorrowed) { %>
+                            <button disabled>Borrowed</button>
+                        <% } else { %>
+                            <button class="borrow-btn" data-book-id="<%= book._id %>" data-user-id="<%= user.id %>">Borrow</button>
+                        <% } %>
                         <button class="delete-btn" data-isbn="<%= book.isbn %>">Delete</button>
                     </div>
                     <% }) %>
@@ -45,6 +50,18 @@
                         btn.addEventListener('click', async () => {
                             if (!confirm('Delete this book?')) return;
                             const res = await fetch('/book/' + btn.dataset.isbn, { method: 'DELETE' });
+                            window.location.reload()
+                        });
+                    });
+
+                    document.querySelectorAll('.borrow-btn').forEach(btn => {
+                        btn.addEventListener('click', async () => {
+                            if (!confirm('Borrow this book?')) return;
+                            const res = await fetch('/borrow-record', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ userId: btn.dataset.userId, bookId: btn.dataset.bookId })
+                            });
                             window.location.reload()
                         });
                     });

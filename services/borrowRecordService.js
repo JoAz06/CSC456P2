@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const BorrowRecord = require('../models/BorrowRecord');
 const Book = require('../models/Book');
 const LibraryCard = require('../models/LibraryCard');
+const User = require('../models/User');
 const Logger = require('../logger');
 
 function createError(message, statusCode) {
@@ -62,6 +63,31 @@ exports.addToCard = async (cardId, data) => {
         );
     
         return await record.populate('book');
+    } catch (err) {
+        Logger.log('SERVICE', 'Error : ' + err.message);
+        throw err;
+    }
+};
+
+exports.borrowForUser = async (userId, bookId) => {
+    try {
+        const user = await User.findById(userId);
+        if (!user) throw createError('No User with ID : ' + userId, 404);
+
+        const book = await Book.findById(bookId);
+        if (!book) throw createError('No Book with ID : ' + bookId, 404);
+        if (book.isBorrowed) throw createError('Book is already borrowed', 409);
+
+        book.isBorrowed = true;
+        book.hasBorrowHistory = true;
+        await book.save();
+
+        const record = await BorrowRecord.create({ book: book._id });
+        await LibraryCard.updateOne(
+            { _id: user.libraryCard },
+            { $addToSet: { borrowList: record._id } }
+        );
+        return record.populate('book');
     } catch (err) {
         Logger.log('SERVICE', 'Error : ' + err.message);
         throw err;
