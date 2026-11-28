@@ -1,0 +1,49 @@
+<%- include('../partials/header') %>
+    <h1>Profile</h1>
+
+    <div class="user">
+        <ul>
+            <li>Name : <%= profile.name %>
+            </li>
+            <li>Email : <%= profile.email %>
+            </li>
+            <li>Role : <%= profile.role %>
+            </li>
+            <li>Library Card Number : <%= profile.libraryCard.cardNumber %>
+            </li>
+        </ul>
+    </div>
+
+    <h2>My Borrowed Books</h2>
+
+    <div>
+        <% if (borrowedRecords.length === 0) { %>
+            <p>You have no borrowed books.</p>
+        <% } %>
+        <% borrowedRecords.forEach(record=> { %>
+            <div class="user">
+                <ul>
+                    <li>Title : <a href="/book/<%= record.book.isbn %>"><%= record.book.title %></a>
+                    </li>
+                    <li>Author : <%= record.book.author %>
+                    </li>
+                    <li>Borrowed On : <%= record.borrowDate.toDateString() %>
+                    </li>
+                </ul>
+                <button class="return-btn" data-record-id="<%= record._id %>">Return</button>
+            </div>
+            <% }) %>
+    </div>
+    <%- include('../partials/footer') %>
+        </body>
+
+        </html>
+        <script>
+            document.querySelectorAll('.return-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (!confirm('Return this book?')) return;
+                    const res = await fetch('/borrow-record/' + btn.dataset.recordId + '/return', { method: 'PATCH' });
+                    window.location.reload()
+                });
+            });
+        </script>

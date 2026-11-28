@@ -6,6 +6,7 @@ const { authenticateToken, isAdmin } = require('../middleware/auth');
 router.use(authenticateToken);
 
 router.get('/', isAdmin, userController.getAll);
+router.get('/profile', userController.getProfile);
 router.get('/:userId', isAdmin, userController.getOne);
 router.post('/', isAdmin, userController.addOne);
 router.put('/:userId', isAdmin, userController.updateOne);

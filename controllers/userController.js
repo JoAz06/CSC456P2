@@ -1,4 +1,5 @@
 const userService = require('../services/userService');
+const borrowRecordService = require('../services/borrowRecordService');
 const Logger = require('../logger');
 
 function sendError(res, err) {
@@ -13,6 +14,18 @@ exports.getAll = async (req, res) => {
         const users = await userService.getAll();
         // res.status(200).json(users);
         res.render('users', { title: "Users Page", users: users});
+    } catch (err) {
+        sendError(res, err);
+    }
+};
+
+exports.getProfile = async (req, res) => {
+    try {
+        Logger.log('CONTROLLER', 'Get profile for user : ' + req.user.id);
+        const profile = await userService.getOne(req.user.id);
+        const records = await borrowRecordService.getForCard(profile.libraryCard._id.toString());
+        const borrowedRecords = records.filter(record => !record.returnDate);
+        res.render('user/profile', { title: "Profile Page", profile, borrowedRecords });
     } catch (err) {
         sendError(res, err);
     }
