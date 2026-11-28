@@ -29,6 +29,8 @@
                                     <% }) %>
                             </ul>
                         </ul>
+                        <input placeholder="Description" value="<%= genre.description %>">
+                        <button class="update-btn" data-name="<%= genre.name %>">Update</button>
                         <button class="delete-btn" data-name="<%= genre.name %>">Delete</button>
                     </div>
                     <% }) %>
@@ -42,6 +44,17 @@
                         btn.addEventListener('click', async () => {
                             if (!confirm('Delete this genre?')) return;
                             const res = await fetch('/genre/' + btn.dataset.name, { method: 'DELETE' });
+                            window.location.reload()
+                        });
+                    });
+
+                    document.querySelectorAll('.update-btn').forEach(btn => {
+                        btn.addEventListener('click', async () => {
+                            const res = await fetch('/genre/' + btn.dataset.name, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ description: btn.previousElementSibling.value })
+                            });
                             window.location.reload()
                         });
                     });

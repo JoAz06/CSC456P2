@@ -9,6 +9,11 @@
     <p>ISBN: <%= book.isbn %>
     </p>
 
+    <h3>Edit book</h3>
+    <input id="title" placeholder="Title" value="<%= book.title %>">
+    <input id="author" placeholder="Author" value="<%= book.author %>">
+    <button class="update-btn" data-isbn="<%= book.isbn %>">Update</button>
+
     <h3>Genres on this book</h3>
     <ul>
         <% book.genres.forEach(genre=> { %>
@@ -38,6 +43,17 @@
                                     if (!confirm('Remove this genre?')) return;
                                     console.log(link.dataset.url);
                                     const res = await fetch(link.dataset.url, { method: 'DELETE' });
+                                    window.location.reload()
+                                });
+                            });
+
+                            document.querySelectorAll('.update-btn').forEach(btn => {
+                                btn.addEventListener('click', async () => {
+                                    const res = await fetch('/book/' + btn.dataset.isbn, {
+                                        method: 'PUT',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ title: document.getElementById('title').value, author: document.getElementById('author').value })
+                                    });
                                     window.location.reload()
                                 });
                             });
