@@ -13,7 +13,7 @@ exports.getAll = async (req, res) => {
         Logger.log('CONTROLLER', 'Get all users');
         const users = await userService.getAll();
         // res.status(200).json(users);
-        res.render('users', { title: "Users Page", users: users});
+        res.render('user/users', { title: "Users Page", users: users});
     } catch (err) {
         sendError(res, err);
     }
@@ -24,8 +24,9 @@ exports.getProfile = async (req, res) => {
         Logger.log('CONTROLLER', 'Get profile for user : ' + req.user.id);
         const profile = await userService.getOne(req.user.id);
         const records = await borrowRecordService.getForCard(profile.libraryCard._id.toString());
-        const borrowedRecords = records.filter(record => !record.returnDate);
-        res.render('user/profile', { title: "Profile Page", profile, borrowedRecords });
+        const borrowedRecords = records.filter(r => !r.returnDate);
+        const returnedRecords = records.filter(r => r.returnDate);
+        res.render('user/profile', { title: "Profile Page", profile, borrowedRecords, returnedRecords });
     } catch (err) {
         sendError(res, err);
     }

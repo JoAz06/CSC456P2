@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+  <div id="external">
+    <% users.forEach(user=> { %>
+      <div class="user">
+        <ul>
+          <li>Name: <%= user.name %>
+          </li>
+          <li>Email: <%= user.email %>
+          </li>
+          <li>Role: <%= user.role %>
+          </li>
+          <ul>
+            <% user.libraryCard.borrowList.forEach(record=> { %>
+              <% if(!record.returnDate) { %>
+              <li>
+                <%= record.book.title %>
+              </li>
+              <% } %>
+              <% }) %>
+          </ul>
+        </ul>
+      </div>
+      <% }) %>
+  </div>
+  <%- include('../partials/footer') %>
+    </body>
+
+    </html>

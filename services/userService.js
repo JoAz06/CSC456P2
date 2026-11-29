@@ -31,7 +31,15 @@ async function getUserFields(data) {
 
 exports.getAll = async () => {
     try {
-        return await User.find().populate('libraryCard');
+        return await User.find().populate({
+            path: 'libraryCard',
+            populate: {
+                path: 'borrowList',
+                populate: {
+                    path: 'book'
+                }
+            }
+        });
     } catch (err) {
         Logger.log('SERVICE', 'Error : ' + err.message);
         throw err;
