@@ -48,10 +48,8 @@ exports.register = async (req, res) => {
         const card = await libraryCardService.addOne(cardData);
         let userData = {...req.body, libraryCard: card._id};
         const user = await userService.addOne(userData);
-        const token = jwtGenAuth(user);
-        // Store token in cookie
-        res.cookie("token", token, { httpOnly: true });
-        res.redirect("/");
+        // Admin stays logged in as themselves
+        res.redirect("/user");
     } catch (err) {
         res.status(400).render("account/register", {error: err.message}); // Maybe better error handling for later
     }
