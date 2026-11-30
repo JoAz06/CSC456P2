@@ -61,6 +61,16 @@ exports.getOne = async (req, res) => {
     }
 };
 
+exports.deleteOne = async (req, res) => {
+    try {
+        Logger.log('CONTROLLER', 'Delete borrow record with ID : ' + req.params.recordId);
+        await borrowRecordService.deleteOne(req.params.recordId);
+        res.status(204).send();
+    } catch (err) {
+        sendError(res, err);
+    }
+};
+
 exports.returnOne = async (req, res) => {
     try {
         Logger.log('CONTROLLER', 'Return borrow record with ID : ' + req.params.recordId);

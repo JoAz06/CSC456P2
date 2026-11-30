@@ -37,13 +37,14 @@
 <% if (returnedRecords.length === 0) { %><p>No returned books yet.</p><% } %>
 <% if (returnedRecords.length > 0) { %>
   <table>
-    <tr><th>Title</th><th>Author</th><th>Borrowed on</th><th>Returned on</th></tr>
+    <tr><th>Title</th><th>Author</th><th>Borrowed on</th><th>Returned on</th><th></th></tr>
     <% returnedRecords.forEach(r => { %>
       <tr>
         <td><a href="/book/<%= r.book.isbn %>"><%= r.book.title %></a></td>
         <td><%= r.book.author %></td>
         <td><%= r.borrowDate.toDateString() %></td>
         <td><%= r.returnDate.toDateString() %></td>
+        <td><button class="danger" data-method="DELETE" data-url="/borrow-record/<%= r._id %>" data-confirm="Delete this borrow record from the history? This cannot be undone.">Delete</button></td>
       </tr>
     <% }) %>
   </table>

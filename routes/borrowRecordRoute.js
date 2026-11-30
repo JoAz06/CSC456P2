@@ -8,5 +8,6 @@ router.use(authenticateToken);
 router.post('/', borrowRecordController.borrowForUser);
 router.get('/:recordId', borrowRecordController.getOne);
 router.patch('/:recordId/return', borrowRecordController.returnOne);
+router.delete('/:recordId', isAdmin, borrowRecordController.deleteOne);
 
 module.exports = router;
