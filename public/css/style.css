@@ -101,7 +101,8 @@ input[type=text],
 input[type=email],
 input[type=password],
 input[type=date],
-input:not([type]) {
+input:not([type]),
+select {
   padding: 0.45rem;
   border: 1px solid #bbb;
   border-radius: 4px;

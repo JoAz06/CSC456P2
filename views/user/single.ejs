@@ -1,0 +1,52 @@
+<%- include('../partials/header') %>
+<p><a href="/user">&larr; Back to members</a></p>
+<h1><%= member.name || member.email %></h1>
+
+<table>
+  <tr><th>Email</th><td><%= member.email %></td></tr>
+  <tr><th>Role</th><td><%= member.role %></td></tr>
+  <tr><th>Card no.</th><td><%= member.libraryCard.cardNumber %></td></tr>
+  <tr><th>Card issued</th><td><%= member.libraryCard.issueDate.toDateString() %></td></tr>
+  <tr><th>Card expires</th><td><%= member.libraryCard.expiryDate ? member.libraryCard.expiryDate.toDateString() : 'Never' %></td></tr>
+</table>
+
+<p>
+  <a class="button" href="/user/<%= member._id %>/edit">Edit</a>
+  <% if (String(member._id) !== String(user.id)) { %>
+    <button class="danger" data-method="DELETE" data-url="/user/<%= member._id %>" data-redirect="/user" data-confirm="Delete this member? This cannot be undone.">Delete</button>
+  <% } %>
+</p>
+
+<h2>Borrowed now</h2>
+<% if (borrowedRecords.length === 0) { %><p>No books borrowed right now.</p><% } %>
+<% if (borrowedRecords.length > 0) { %>
+  <table>
+    <tr><th>Title</th><th>Author</th><th>Borrowed on</th><th></th></tr>
+    <% borrowedRecords.forEach(r => { %>
+      <tr>
+        <td><a href="/book/<%= r.book.isbn %>"><%= r.book.title %></a></td>
+        <td><%= r.book.author %></td>
+        <td><%= r.borrowDate.toDateString() %></td>
+        <td><button data-method="PATCH" data-url="/borrow-record/<%= r._id %>/return" data-confirm="Mark this book as returned?">Return</button></td>
+      </tr>
+    <% }) %>
+  </table>
+<% } %>
+
+<h2>Borrow history</h2>
+<% if (returnedRecords.length === 0) { %><p>No returned books yet.</p><% } %>
+<% if (returnedRecords.length > 0) { %>
+  <table>
+    <tr><th>Title</th><th>Author</th><th>Borrowed on</th><th>Returned on</th></tr>
+    <% returnedRecords.forEach(r => { %>
+      <tr>
+        <td><a href="/book/<%= r.book.isbn %>"><%= r.book.title %></a></td>
+        <td><%= r.book.author %></td>
+        <td><%= r.borrowDate.toDateString() %></td>
+        <td><%= r.returnDate.toDateString() %></td>
+      </tr>
+    <% }) %>
+  </table>
+<% } %>
+<%- include('../partials/request-buttons') %>
+<%- include('../partials/footer') %>

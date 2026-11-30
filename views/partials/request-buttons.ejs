@@ -1,0 +1,26 @@
+<script>
+// Buttons/forms with data-method send that request with fetch.
+// data-confirm asks first, data-body sends JSON for buttons, data-redirect goes to a page on success (otherwise reload).
+document.querySelectorAll('[data-method]').forEach(el => {
+  const isForm = el.tagName === 'FORM';
+  el.addEventListener(isForm ? 'submit' : 'click', async (e) => {
+    e.preventDefault();
+    if (el.dataset.confirm && !confirm(el.dataset.confirm)) return;
+    const opts = { method: el.dataset.method, headers: { 'Content-Type': 'application/json' } };
+    if (isForm) opts.body = JSON.stringify(Object.fromEntries(new FormData(el)));
+    else if (el.dataset.body) opts.body = el.dataset.body;
+    try {
+      const res = await fetch(el.dataset.url, opts);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || 'Request failed');
+        return;
+      }
+      if (el.dataset.redirect) location.href = el.dataset.redirect;
+      else location.reload();
+    } catch (err) {
+      alert('Network error');
+    }
+  });
+});
+</script>

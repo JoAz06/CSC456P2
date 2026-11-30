@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 const User = require('../models/User');
 const LibraryCard = require('../models/LibraryCard');
+require('../models/BorrowRecord');
 const Logger = require('../logger');
 
 function createError(message, statusCode) {
@@ -112,8 +113,17 @@ exports.updateOne = async (userId, data) => {
 exports.deleteOne = async (userId) => {
     try {
         validateUserId(userId);
-        const user = await User.findByIdAndDelete(userId);
+        const user = await User.findById(userId).populate({ path: 'libraryCard', populate: { path: 'borrowList' } });
         if (!user) throw createError('No User with ID : ' + userId, 404);
+
+        const card = user.libraryCard;
+        if (card && card.borrowList.some(record => !record.returnDate)) {
+            throw createError('Cannot delete a member who still has borrowed books', 409);
+        }
+
+        await User.deleteOne({ _id: user._id });
+        // Remove the card too, unless it holds borrow history worth keeping
+        if (card && card.borrowList.length === 0) await LibraryCard.deleteOne({ _id: card._id });
         return user;
     } catch (err) {
         Logger.log('SERVICE', 'Error : ' + err.message);

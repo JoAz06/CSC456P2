@@ -34,8 +34,21 @@ exports.getProfile = async (req, res) => {
 exports.getOne = async (req, res) => {
     try {
         Logger.log('CONTROLLER', 'Get user with ID : ' + req.params.userId);
-        const user = await userService.getOne(req.params.userId);
-        res.status(200).json(user);
+        const member = await userService.getOne(req.params.userId);
+        const records = await borrowRecordService.getForCard(member.libraryCard._id.toString());
+        const borrowedRecords = records.filter(r => !r.returnDate);
+        const returnedRecords = records.filter(r => r.returnDate);
+        res.render('user/single', { title: member.name || member.email, member, borrowedRecords, returnedRecords });
+    } catch (err) {
+        sendError(res, err);
+    }
+};
+
+exports.getEdit = async (req, res) => {
+    try {
+        Logger.log('CONTROLLER', 'Edit page for user with ID : ' + req.params.userId);
+        const member = await userService.getOne(req.params.userId);
+        res.render('user/edit', { title: 'Edit ' + (member.name || member.email), member });
     } catch (err) {
         sendError(res, err);
     }
@@ -54,7 +67,14 @@ exports.addOne = async (req, res) => {
 exports.updateOne = async (req, res) => {
     try {
         Logger.log('CONTROLLER', 'Update user with ID : ' + req.params.userId);
-        const user = await userService.updateOne(req.params.userId, req.body);
+        const data = { ...req.body };
+        if (data.password === '') delete data.password; // blank password field = keep the current one
+        if (req.params.userId === req.user.id && data.role && data.role !== req.user.role) {
+            const error = new Error('You cannot change your own role');
+            error.statusCode = 400;
+            throw error;
+        }
+        const user = await userService.updateOne(req.params.userId, data);
         res.status(200).json(user);
     } catch (err) {
         sendError(res, err);
@@ -64,6 +84,11 @@ exports.updateOne = async (req, res) => {
 exports.deleteOne = async (req, res) => {
     try {
         Logger.log('CONTROLLER', 'Delete user with ID : ' + req.params.userId);
+        if (req.params.userId === req.user.id) {
+            const error = new Error('You cannot delete your own account');
+            error.statusCode = 400;
+            throw error;
+        }
         await userService.deleteOne(req.params.userId);
         res.status(204).send();
     } catch (err) {

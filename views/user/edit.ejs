@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<p><a href="/user/<%= member._id %>">&larr; Back to <%= member.name || member.email %></a></p>
+<h1>Edit member</h1>
+
+<form data-method="PUT" data-url="/user/<%= member._id %>" data-redirect="/user/<%= member._id %>">
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name" value="<%= member.name %>" required>
+
+  <label for="email">Email</label>
+  <input type="email" id="email" name="email" value="<%= member.email %>" required>
+
+  <label for="role">Role</label>
+  <% const isSelf = String(member._id) === String(user.id); %>
+  <select id="role" name="role" <%= isSelf ? 'disabled' : '' %>>
+    <option value="member" <%= member.role === 'member' ? 'selected' : '' %>>Member</option>
+    <option value="admin" <%= member.role === 'admin' ? 'selected' : '' %>>Admin</option>
+  </select>
+  <% if (isSelf) { %><p>You can't change your own role.</p><% } %>
+
+  <label for="password">New password</label>
+  <input type="password" id="password" name="password" minlength="6" placeholder="Leave blank to keep the current password">
+
+  <button type="submit">Save changes</button>
+</form>
+<%- include('../partials/request-buttons') %>
+<%- include('../partials/footer') %>
