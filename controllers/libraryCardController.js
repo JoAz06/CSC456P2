@@ -1,4 +1,6 @@
 const libraryCardService = require('../services/libraryCardService');
+const borrowRecordService = require('../services/borrowRecordService');
+const bookService = require('../services/bookService');
 const Logger = require('../logger');
 
 function sendError(res, err) {
@@ -11,17 +13,42 @@ exports.getAll = async (req, res) => {
     try {
         Logger.log('CONTROLLER', 'Get all library cards');
         const cards = await libraryCardService.getAll();
-        res.status(200).json(cards);
+        const owners = await libraryCardService.getOwners(cards.map(c => c._id));
+        res.render('libraryCard/all', { title: 'Library cards', cards, owners });
     } catch (err) {
         sendError(res, err);
     }
+};
+
+exports.getNew = (req, res) => {
+    res.render('libraryCard/new', { title: 'New library card' });
 };
 
 exports.getOne = async (req, res) => {
     try {
         Logger.log('CONTROLLER', 'Get library card with ID : ' + req.params.cardId);
         const card = await libraryCardService.getOne(req.params.cardId);
-        res.status(200).json(card);
+        const owners = await libraryCardService.getOwners([card._id]);
+        const records = await borrowRecordService.getForCard(req.params.cardId);
+        const books = await bookService.getAll();
+        res.render('libraryCard/single', {
+            title: 'Card ' + card.cardNumber,
+            card,
+            owner: owners.get(card._id.toString()) || null,
+            borrowedRecords: records.filter(r => !r.returnDate),
+            returnedRecords: records.filter(r => r.returnDate),
+            availableBooks: books.filter(b => !b.isBorrowed)
+        });
+    } catch (err) {
+        sendError(res, err);
+    }
+};
+
+exports.getEdit = async (req, res) => {
+    try {
+        Logger.log('CONTROLLER', 'Edit page for library card with ID : ' + req.params.cardId);
+        const card = await libraryCardService.getOne(req.params.cardId);
+        res.render('libraryCard/edit', { title: 'Edit card ' + card.cardNumber, card });
     } catch (err) {
         sendError(res, err);
     }

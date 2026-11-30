@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+<p><a href="/library-card">&larr; Back to library cards</a></p>
+<h1>Card <%= card.cardNumber %></h1>
+<% const expired = card.expiryDate && card.expiryDate < new Date(); %>
+
+<table>
+  <tr><th>Owner</th><td><% if (owner) { %><a href="/user/<%= owner._id %>"><%= owner.name || owner.email %></a> (<%= owner.email %>)<% } else { %>Unassigned<% } %></td></tr>
+  <tr><th>Issued</th><td><%= card.issueDate.toDateString() %></td></tr>
+  <tr><th>Expires</th><td><%= card.expiryDate ? card.expiryDate.toDateString() : 'Never' %> <% if (expired) { %><span class="badge out">Expired</span><% } %></td></tr>
+</table>
+
+<p>
+  <a class="button" href="/library-card/<%= card._id %>/edit">Edit</a>
+  <% if (!owner && card.borrowList.length === 0) { %>
+    <button class="danger" data-method="DELETE" data-url="/library-card/<%= card._id %>" data-redirect="/library-card" data-confirm="Delete this card? This cannot be undone.">Delete</button>
+  <% } %>
+</p>
+<% if (owner) { %>
+  <p>This card belongs to a member, so it can't be deleted. Delete the member instead.</p>
+<% } else if (card.borrowList.length > 0) { %>
+  <p>This card has borrowing history, so it is kept for the records.</p>
+<% } %>
+
+<h2>Borrowed now</h2>
+<% if (borrowedRecords.length === 0) { %><p>No books borrowed on this card.</p><% } %>
+<% if (borrowedRecords.length > 0) { %>
+  <table>
+    <tr><th>Title</th><th>Author</th><th>Borrowed on</th><th></th></tr>
+    <% borrowedRecords.forEach(r => { %>
+      <tr>
+        <td><a href="/book/<%= r.book.isbn %>"><%= r.book.title %></a></td>
+        <td><%= r.book.author %></td>
+        <td><%= r.borrowDate.toDateString() %></td>
+        <td><button data-method="PATCH" data-url="/borrow-record/<%= r._id %>/return" data-confirm="Mark this book as returned?">Return</button></td>
+      </tr>
+    <% }) %>
+  </table>
+<% } %>
+
+<% if (owner) { %>
+  <h2>Lend a book</h2>
+  <% if (expired) { %><p>Note: this card has expired.</p><% } %>
+  <% if (availableBooks.length === 0) { %>
+    <p>No books are available right now.</p>
+  <% } else { %>
+    <form data-method="POST" data-url="/library-card/<%= card._id %>/borrow-records" class="row">
+      <select name="bookId" required>
+        <% availableBooks.forEach(b => { %>
+          <option value="<%= b._id %>"><%= b.title %> (<%= b.author %>)</option>
+        <% }) %>
+      </select>
+      <button type="submit">Lend</button>
+    </form>
+  <% } %>
+<% } %>
+
+<h2>Borrow history</h2>
+<% if (returnedRecords.length === 0) { %><p>No returned books yet.</p><% } %>
+<% if (returnedRecords.length > 0) { %>
+  <table>
+    <tr><th>Title</th><th>Author</th><th>Borrowed on</th><th>Returned on</th></tr>
+    <% returnedRecords.forEach(r => { %>
+      <tr>
+        <td><a href="/book/<%= r.book.isbn %>"><%= r.book.title %></a></td>
+        <td><%= r.book.author %></td>
+        <td><%= r.borrowDate.toDateString() %></td>
+        <td><%= r.returnDate.toDateString() %></td>
+      </tr>
+    <% }) %>
+  </table>
+<% } %>
+<%- include('../partials/request-buttons') %>
+<%- include('../partials/footer') %>

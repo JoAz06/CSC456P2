@@ -24,9 +24,20 @@ function getCardFields(data) {
     const fields = {};
     if (data.cardNumber !== undefined) fields.cardNumber = data.cardNumber;
     if (data.issueDate !== undefined) fields.issueDate = data.issueDate;
-    if (data.expiryDate !== undefined) fields.expiryDate = data.expiryDate;
+    if (data.expiryDate !== undefined) fields.expiryDate = data.expiryDate === '' ? null : data.expiryDate; // blank = no expiry
     return fields;
 }
+
+// Map of cardId -> the user who owns that card (cards without an owner are left out)
+exports.getOwners = async (cardIds) => {
+    try {
+        const users = await User.find({ libraryCard: { $in: cardIds } });
+        return new Map(users.map(u => [u.libraryCard.toString(), u]));
+    } catch (err) {
+        Logger.log('SERVICE', 'Error : ' + err.message);
+        throw err;
+    }
+};
 
 exports.getAll = async () => {
     try {

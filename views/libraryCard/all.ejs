@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<h1>Library cards</h1>
+<p><a class="button" href="/library-card/new">New card</a></p>
+<% if (cards.length === 0) { %><p>No library cards yet.</p><% } %>
+<% if (cards.length > 0) { %>
+  <table>
+    <tr><th>Card no.</th><th>Owner</th><th>Issued</th><th>Expires</th><th>Borrowed now</th><th></th></tr>
+    <% cards.forEach(card => { %>
+      <% const owner = owners.get(String(card._id)); %>
+      <% const expired = card.expiryDate && card.expiryDate < new Date(); %>
+      <tr>
+        <td><a href="/library-card/<%= card._id %>"><%= card.cardNumber %></a></td>
+        <td><% if (owner) { %><a href="/user/<%= owner._id %>"><%= owner.name || owner.email %></a><% } else { %>Unassigned<% } %></td>
+        <td><%= card.issueDate.toDateString() %></td>
+        <td>
+          <%= card.expiryDate ? card.expiryDate.toDateString() : 'Never' %>
+          <% if (expired) { %><span class="badge out">Expired</span><% } %>
+        </td>
+        <td><%= card.borrowList.filter(r => !r.returnDate).length %></td>
+        <td><a href="/library-card/<%= card._id %>">View</a> &middot; <a href="/library-card/<%= card._id %>/edit">Edit</a></td>
+      </tr>
+    <% }) %>
+  </table>
+<% } %>
+<%- include('../partials/footer') %>

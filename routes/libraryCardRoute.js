@@ -7,7 +7,9 @@ const { authenticateToken, isAdmin } = require('../middleware/auth');
 router.use(authenticateToken, isAdmin);
 
 router.get('/', libraryCardController.getAll);
+router.get('/new', libraryCardController.getNew);
 router.get('/:cardId', libraryCardController.getOne);
+router.get('/:cardId/edit', libraryCardController.getEdit);
 router.post('/', libraryCardController.addOne);
 router.put('/:cardId', libraryCardController.updateOne);
 router.delete('/:cardId', libraryCardController.deleteOne);

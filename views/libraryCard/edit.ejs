@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<p><a href="/library-card/<%= card._id %>">&larr; Back to card <%= card.cardNumber %></a></p>
+<h1>Edit library card</h1>
+
+<form data-method="PUT" data-url="/library-card/<%= card._id %>" data-redirect="/library-card/<%= card._id %>">
+  <label for="cardNumber">Card number</label>
+  <input type="number" id="cardNumber" name="cardNumber" min="1" step="1" value="<%= card.cardNumber %>" required>
+
+  <label for="issueDate">Issue date</label>
+  <input type="date" id="issueDate" name="issueDate" value="<%= card.issueDate.toISOString().slice(0, 10) %>" required>
+
+  <label for="expiryDate">Expiry date (leave blank for no expiry)</label>
+  <input type="date" id="expiryDate" name="expiryDate" value="<%= card.expiryDate ? card.expiryDate.toISOString().slice(0, 10) : '' %>">
+
+  <button type="submit">Save changes</button>
+</form>
+<%- include('../partials/request-buttons') %>
+<%- include('../partials/footer') %>

@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<p><a href="/library-card">&larr; Back to library cards</a></p>
+<h1>New library card</h1>
+<p>Cards for new members are created automatically when you <a href="/account/register">add a member</a>. Use this page for a spare card.</p>
+
+<form data-method="POST" data-url="/library-card" data-redirect="/library-card">
+  <label for="cardNumber">Card number</label>
+  <input type="number" id="cardNumber" name="cardNumber" min="1" step="1" required>
+
+  <label for="issueDate">Issue date</label>
+  <input type="date" id="issueDate" name="issueDate" required>
+
+  <label for="expiryDate">Expiry date (optional)</label>
+  <input type="date" id="expiryDate" name="expiryDate">
+
+  <button type="submit">Create card</button>
+</form>
+<script>
+  // Default the issue date to today in the viewer's own time zone
+  const today = new Date();
+  today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+  document.getElementById('issueDate').value = today.toISOString().slice(0, 10);
+</script>
+<%- include('../partials/request-buttons') %>
+<%- include('../partials/footer') %>

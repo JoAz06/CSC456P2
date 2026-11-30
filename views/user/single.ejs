@@ -5,7 +5,7 @@
 <table>
   <tr><th>Email</th><td><%= member.email %></td></tr>
   <tr><th>Role</th><td><%= member.role %></td></tr>
-  <tr><th>Card no.</th><td><%= member.libraryCard.cardNumber %></td></tr>
+  <tr><th>Card no.</th><td><a href="/library-card/<%= member.libraryCard._id %>"><%= member.libraryCard.cardNumber %></a></td></tr>
   <tr><th>Card issued</th><td><%= member.libraryCard.issueDate.toDateString() %></td></tr>
   <tr><th>Card expires</th><td><%= member.libraryCard.expiryDate ? member.libraryCard.expiryDate.toDateString() : 'Never' %></td></tr>
 </table>
