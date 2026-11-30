@@ -5,8 +5,8 @@ const { authenticateToken, isAdmin } = require('../middleware/auth');
 
 router.get("/login", loginController.renderLogin);
 router.post("/login", loginController.login);
-router.get("/register",  loginController.renderRegister);
-router.post("/register",  loginController.register);
+router.get("/register", authenticateToken, isAdmin, loginController.renderRegister);
+router.post("/register", authenticateToken, isAdmin, loginController.register);
 router.get("/logout", loginController.logout);
 
 
