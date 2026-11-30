@@ -6,7 +6,7 @@ const path = require('path');
 const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const cookieParser = require("cookie-parser");
-const { authenticateToken, isAdmin } = require('./middleware/auth');
+const { authenticateToken, isAdmin, isRevoked } = require('./middleware/auth');
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -17,7 +17,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 function populateUser(req, res, next) {
     const token = req.cookies.token;
-    if (!token) {
+    if (!token || isRevoked(token)) {
         req.user = null;
         return next();
     }
@@ -48,6 +48,8 @@ async function main() {
         app.use('/borrow-record', borrowRecordRouter);
         const loginRouter = require('./routes/loginRoute');
         app.use('/account', loginRouter);
+        const logRouter = require('./routes/logRoute');
+        app.use('/log', logRouter);
         const dashboardController = require('./controllers/dashboardController');
         app.get('/dashboard', authenticateToken, dashboardController.render);
 

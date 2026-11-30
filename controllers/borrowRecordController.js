@@ -8,6 +8,18 @@ function sendError(res, err) {
     res.status(statusCode).json({ error: err.message });
 }
 
+// Members may only touch borrow records on their own library card; admins may touch any
+async function checkOwnRecord(req, message) {
+    if (req.user.role === 'admin') return;
+    const me = await userService.getOne(req.user.id);
+    const isMine = me.libraryCard.borrowList.some(id => id.toString() === req.params.recordId);
+    if (!isMine) {
+        const forbidden = new Error(message);
+        forbidden.statusCode = 403;
+        throw forbidden;
+    }
+}
+
 exports.getForCard = async (req, res) => {
     try {
         Logger.log('CONTROLLER', 'Get borrow records for library card : ' + req.params.cardId);
@@ -41,6 +53,7 @@ exports.borrowForUser = async (req, res) => {
 exports.getOne = async (req, res) => {
     try {
         Logger.log('CONTROLLER', 'Get borrow record with ID : ' + req.params.recordId);
+        await checkOwnRecord(req, 'You can only view your own borrow records');
         const record = await borrowRecordService.getOne(req.params.recordId);
         res.status(200).json(record);
     } catch (err) {
@@ -51,15 +64,7 @@ exports.getOne = async (req, res) => {
 exports.returnOne = async (req, res) => {
     try {
         Logger.log('CONTROLLER', 'Return borrow record with ID : ' + req.params.recordId);
-        if (req.user.role !== 'admin') {
-            const me = await userService.getOne(req.user.id);
-            const isMine = me.libraryCard.borrowList.some(id => id.toString() === req.params.recordId);
-            if (!isMine) {
-                const forbidden = new Error('You can only return your own books');
-                forbidden.statusCode = 403;
-                throw forbidden;
-            }
-        }
+        await checkOwnRecord(req, 'You can only return your own books');
         const record = await borrowRecordService.returnOne(req.params.recordId);
         res.status(200).json(record);
     } catch (err) {
