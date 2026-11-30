@@ -1,43 +1,178 @@
-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 2rem;
-  border-bottom: 1px solid #e5e7eb;
-  font-size: 1rem;
+/* Simple stylesheet for the Library app */
+
+body {
+  font-family: system-ui, Arial, sans-serif;
+  margin: 0;
+  background: #f5f7f6;
+  color: #222;
+  line-height: 1.5;
 }
 
-header nav {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem;
 }
 
+a {
+  color: #1f5d50;
+}
+
+header,
 footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 1.5rem 2rem;
-  border-top: 1px solid #e5e7eb;
-  font-size: 0.875rem;
+  padding: 1rem 1.5rem;
+  background: #fff;
 }
 
-footer nav {
+header {
+  border-bottom: 1px solid #ddd;
+}
+
+footer {
+  border-top: 1px solid #ddd;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+header nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 1.25rem;
 }
 
-#external {
+.brand {
+  font-size: 1.3rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+button,
+.button {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 4px;
+  background: #1f5d50;
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  background: #174a40;
+}
+
+button.danger,
+.delete-btn {
+  background: #a63a2b;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 24rem;
+  margin-bottom: 1rem;
+}
+
+form.row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  max-width: none;
+}
+
+form.inline-form {
+  display: inline-flex;
+  margin-right: 0.4rem;
+}
+
+form br {
+  display: none;
+}
+
+input[type=text],
+input[type=email],
+input[type=password],
+input[type=date],
+input:not([type]) {
+  padding: 0.45rem;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  font: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  margin-bottom: 1.5rem;
+}
+
+th,
+td {
+  padding: 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.badge {
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+}
+
+.badge.in {
+  background: #dff0ea;
+  color: #1f5d50;
+}
+
+.badge.out {
+  background: #f7e9d0;
+  color: #7a4a0b;
+}
+
+.error {
+  background: #fbeae7;
+  color: #a63a2b;
+  padding: 0.6rem;
+  border-radius: 4px;
+}
+
+.stats {
   display: flex;
   flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stats>div {
+  background: #fff;
+  border: 1px solid #ddd;
+  padding: 1rem;
+  min-width: 8rem;
+}
+
+.stats strong {
+  display: block;
+  font-size: 1.8rem;
 }
 
 .user {
-  border: 1px solid black;
-  padding: 10px;
-  margin: 10px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  max-width: 40rem;
 }
