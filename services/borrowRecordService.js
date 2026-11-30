@@ -32,42 +32,42 @@ exports.getForCard = async (cardId) => {
     }
 };
 
-// exports.addToCard = async (cardId, data) => {
-//     try {
-//         validateId(cardId, 'library card ID');
-//         if (!data || typeof data !== 'object' || Array.isArray(data)) {
-//             throw createError('Request body must be a JSON object', 400);
-//         }
-//         if (!mongoose.isValidObjectId(data.bookId)) {
-//             throw createError('Invalid book ID', 400);
-//         }
+exports.addToCard = async (cardId, data) => {
+    try {
+        validateId(cardId, 'library card ID');
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+            throw createError('Request body must be a JSON object', 400);
+        }
+        if (!mongoose.isValidObjectId(data.bookId)) {
+            throw createError('Invalid book ID', 400);
+        }
 
-//         const card = await LibraryCard.findById(cardId);
-//         if (!card) throw createError('No Library Card with ID : ' + cardId, 404);
+        const card = await LibraryCard.findById(cardId);
+        if (!card) throw createError('No Library Card with ID : ' + cardId, 404);
 
-//         const book = await Book.findById(data.bookId);
-//         if (!book) throw createError('No Book with ID : ' + data.bookId, 404);
+        const book = await Book.findById(data.bookId);
+        if (!book) throw createError('No Book with ID : ' + data.bookId, 404);
         
-//         if (book.isBorrowed) {
-//             throw createError('Book already has an active borrow record', 409);
-//         }
+        if (book.isBorrowed) {
+            throw createError('Book already has an active borrow record', 409);
+        }
 
-//         book.isBorrowed = true;
-//         book.hasBorrowHistory = true;
-//         await book.save();
+        book.isBorrowed = true;
+        book.hasBorrowHistory = true;
+        await book.save();
 
-//         let record = await BorrowRecord.create({ book: book._id });
-//         await LibraryCard.updateOne(
-//             { _id: card._id },
-//             { $addToSet: { borrowList: record._id }}
-//         );
+        let record = await BorrowRecord.create({ book: book._id });
+        await LibraryCard.updateOne(
+            { _id: card._id },
+            { $addToSet: { borrowList: record._id }}
+        );
     
-//         return await record.populate('book');
-//     } catch (err) {
-//         Logger.log('SERVICE', 'Error : ' + err.message);
-//         throw err;
-//     }
-// };
+        return await record.populate('book');
+    } catch (err) {
+        Logger.log('SERVICE', 'Error : ' + err.message);
+        throw err;
+    }
+};
 
 exports.borrowForUser = async (userId, bookId) => {
     try {

@@ -23,15 +23,13 @@ function populateUser(req, res, next) {
     }
 
     jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
-        req.user = err ? null : user;
+        req.user = res.locals.user = err ? null : user;
         next();
     });
 }
 app.use(populateUser);
 
-module.exports = { populateUser};
-// const { populateUser, authenticateToken, isAdmin } = require('../index');
-
+module.exports = { populateUser };
 
 async function main() {
     try {
@@ -50,9 +48,11 @@ async function main() {
         app.use('/borrow-record', borrowRecordRouter);
         const loginRouter = require('./routes/loginRoute');
         app.use('/account', loginRouter);
+        const dashboardController = require('./controllers/dashboardController');
+        app.get('/dashboard', authenticateToken, dashboardController.render);
 
         app.get('/', (req, res) => {
-            res.render('index', { title: 'Home Page', message: 'Welcome to EJS!', user: req.user || null });
+            res.render('index', { title: 'Home Page', user: req.user || null });
         });
 
         app.listen(3000, () => console.log('Server running on port 3000'));

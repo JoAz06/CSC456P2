@@ -4,6 +4,8 @@ const libraryCardController = require('../controllers/libraryCardController');
 const borrowRecordController = require('../controllers/borrowRecordController');
 const { authenticateToken, isAdmin } = require('../middleware/auth');
 
+router.use(authenticateToken, isAdmin);
+
 router.get('/', libraryCardController.getAll);
 router.get('/:cardId', libraryCardController.getOne);
 router.post('/', libraryCardController.addOne);

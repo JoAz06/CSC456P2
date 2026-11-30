@@ -7,10 +7,10 @@ router.use(authenticateToken);
 
 router.get('/', bookController.getAll);
 router.get('/:isbn', bookController.getOne);
-router.post('/', bookController.addOne);
-router.put('/:isbn', bookController.updateOne);
-router.delete('/:isbn', bookController.deleteOne);
-router.post('/:isbn/genre/:name', bookController.addGenre);
-router.delete('/:isbn/genre/:name', bookController.removeGenre);
+router.post('/', isAdmin, bookController.addOne);
+router.put('/:isbn', isAdmin, bookController.updateOne);
+router.delete('/:isbn', isAdmin, bookController.deleteOne);
+router.post('/:isbn/genre/:name', isAdmin, bookController.addGenre);
+router.delete('/:isbn/genre/:name', isAdmin, bookController.removeGenre);
 
 module.exports = router;

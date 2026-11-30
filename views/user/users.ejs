@@ -1,28 +1,16 @@
 <%- include('../partials/header') %>
-  <div id="external">
-    <% users.forEach(user=> { %>
-      <div class="user">
-        <ul>
-          <li>Name: <%= user.name %>
-          </li>
-          <li>Email: <%= user.email %>
-          </li>
-          <li>Role: <%= user.role %>
-          </li>
-          <ul>
-            <% user.libraryCard.borrowList.forEach(record=> { %>
-              <% if(!record.returnDate) { %>
-              <li>
-                <%= record.book.title %>
-              </li>
-              <% } %>
-              <% }) %>
-          </ul>
-        </ul>
-      </div>
-      <% }) %>
-  </div>
-  <%- include('../partials/footer') %>
-    </body>
-
-    </html>
+<h1>Members</h1>
+<p><a class="button" href="/account/register">Add member</a></p>
+<table>
+  <tr><th>Name</th><th>Email</th><th>Role</th><th>Card no.</th><th>Borrowed now</th></tr>
+  <% users.forEach(u => { %>
+    <tr>
+      <td><%= u.name %></td>
+      <td><%= u.email %></td>
+      <td><%= u.role %></td>
+      <td><%= u.libraryCard.cardNumber %></td>
+      <td><%= u.libraryCard.borrowList.filter(r => !r.returnDate).map(r => r.book.title).join(', ') %></td>
+    </tr>
+  <% }) %>
+</table>
+<%- include('../partials/footer') %>

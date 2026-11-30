@@ -1,60 +1,62 @@
 <%- include('../partials/header') %>
-    <a href="/book">← Back</a>
+<p><a href="/book">&larr; Back to books</a></p>
+<h1><%= book.title %></h1>
+<p>by <%= book.author %> &middot; ISBN <%= book.isbn %> &middot;
+  <span class="badge <%= book.isBorrowed ? 'out' : 'in' %>"><%= book.isBorrowed ? 'Borrowed' : 'Available' %></span></p>
 
-    <h1>
-        <%= book.title %>
-    </h1>
-    <p>Author: <%= book.author %>
-    </p>
-    <p>ISBN: <%= book.isbn %>
-    </p>
+<% if (!book.isBorrowed) { %>
+  <p><button data-method="POST" data-url="/borrow-record" data-body='<%= JSON.stringify({ bookId: String(book._id) }) %>' data-confirm="Borrow this book?">Borrow this book</button></p>
+<% } %>
 
-    <h3>Edit book</h3>
-    <input id="title" placeholder="Title" value="<%= book.title %>">
-    <input id="author" placeholder="Author" value="<%= book.author %>">
-    <button class="update-btn" data-isbn="<%= book.isbn %>">Update</button>
+<h2>Genres</h2>
+<% if (book.genres.length === 0) { %><p>No genres yet.</p><% } %>
+<ul>
+  <% book.genres.forEach(genre => { %>
+    <li><%= genre.name %>
+      <% if (user.role === 'admin') { %>
+        <button class="danger" data-method="DELETE" data-url="/book/<%= book.isbn %>/genre/<%= encodeURIComponent(genre.name) %>" data-confirm="Remove this genre?">Remove</button>
+      <% } %>
+    </li>
+  <% }) %>
+</ul>
 
-    <h3>Genres on this book</h3>
-    <ul>
-        <% book.genres.forEach(genre=> { %>
-            <li><a data-url="/book/<%= book.isbn %>/genre/<%= genre.name %>" href="#" class="removeGenre">
-                    <%= genre.name %>
-                </a></li>
-            <% }) %>
-    </ul>
+<% if (user.role === 'admin') { %>
+  <h2>Add a genre</h2>
+  <% availableGenres.forEach(genre => { %>
+    <form method="POST" action="/book/<%= book.isbn %>/genre/<%= encodeURIComponent(genre.name) %>" class="inline-form">
+      <button type="submit"><%= genre.name %></button>
+    </form>
+  <% }) %>
+  <% if (availableGenres.length === 0) { %><p>All genres already added.</p><% } %>
 
-    <h3>Add a genre</h3>
-    <% availableGenres.forEach(genre=> { %>
-        <form method="POST" action="/book/<%= book.isbn %>/genre/<%= genre.name %>" style="display:inline">
-            <button type="submit">
-                <%= genre.name %>
-            </button>
-        </form>
-        <% }) %>
-            <% if (availableGenres.length===0) { %>
-                <p>All genres already added.</p>
-                <% } %>
-                    <%- include('../partials/footer') %>
-
-                        <script>
-                            document.querySelectorAll('.removeGenre').forEach(link => {
-                                link.addEventListener('click', async (e) => {
-                                    e.preventDefault();
-                                    if (!confirm('Remove this genre?')) return;
-                                    console.log(link.dataset.url);
-                                    const res = await fetch(link.dataset.url, { method: 'DELETE' });
-                                    window.location.reload()
-                                });
-                            });
-
-                            document.querySelectorAll('.update-btn').forEach(btn => {
-                                btn.addEventListener('click', async () => {
-                                    const res = await fetch('/book/' + btn.dataset.isbn, {
-                                        method: 'PUT',
-                                        headers: { 'Content-Type': 'application/json' },
-                                        body: JSON.stringify({ title: document.getElementById('title').value, author: document.getElementById('author').value })
-                                    });
-                                    window.location.reload()
-                                });
-                            });
-                        </script>
+ <h2>Edit book</h2>
+  <form data-method="PUT" data-url="/book/<%= book.isbn %>" class="row">
+    <input name="title" value="<%= book.title %>" required>
+    <input name="author" value="<%= book.author %>" required>
+    <button type="submit">Save</button>
+  </form>
+<% } %>
+<script>
+document.querySelectorAll('[data-method]').forEach(el => {
+  const isForm = el.tagName === 'FORM';
+  el.addEventListener(isForm ? 'submit' : 'click', async (e) => {
+    e.preventDefault();
+    if (el.dataset.confirm && !confirm(el.dataset.confirm)) return;
+    const opts = { method: el.dataset.method, headers: { 'Content-Type': 'application/json' } };
+    if (isForm) opts.body = JSON.stringify(Object.fromEntries(new FormData(el)));
+    else if (el.dataset.body) opts.body = el.dataset.body;
+    try {
+      const res = await fetch(el.dataset.url, opts);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || 'Request failed');
+        return;
+      }
+      location.reload();
+    } catch (err) {
+      alert('Network error');
+    }
+  });
+});
+</script>
+<%- include('../partials/footer') %>

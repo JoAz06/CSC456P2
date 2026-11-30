@@ -1,11 +1,5 @@
 <%- include('partials/header') %>
-<% if (user && user !== null) { %>
-  <h1>Hello :<%= user.name %></h1>
-<% } %>
-<h1>Welcome to the Home Page</h1>
-<p>Your page content goes here.</p>
-
-  </main>
-  <%- include('partials/footer') %>
-</body>
-</html>
+<h1>Welcome to the Library</h1>
+<p>Browse books, borrow them and keep track of what you have out.</p>
+<p><a class="button" href="/account/login">Login</a></p>
+<%- include('partials/footer') %>

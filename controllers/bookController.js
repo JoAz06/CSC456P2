@@ -63,7 +63,7 @@ exports.deleteOne = async (req, res) => {
         Logger.log('CONTROLLER', 'Delete book with ISBN : '+req.params.isbn);
         await bookService.deleteOne(escapeWord(req.params.isbn));
         // res.status(204).send();
-        res.redirect("all");
+        res.status(204).send();
     } catch (err) {
         sendError(res, err);
     }

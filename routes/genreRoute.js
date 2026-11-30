@@ -7,8 +7,8 @@ router.use(authenticateToken);
 
 router.get('/', genreController.getAll);
 router.get('/:name', genreController.getOne);
-router.post('/', genreController.addOne);
-router.put('/:name', genreController.updateOne);
-router.delete('/:name', genreController.deleteOne);
+router.post('/', isAdmin, genreController.addOne);
+router.put('/:name', isAdmin, genreController.updateOne);
+router.delete('/:name', isAdmin, genreController.deleteOne);
 
 module.exports = router;

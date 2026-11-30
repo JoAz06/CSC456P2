@@ -56,16 +56,13 @@
                     </ul>
                 </div>
                 <% }) %>
-                    <%- include('../partials/footer') %>
-                        </body>
-
-                        </html>
-                        <script>
-                            document.querySelectorAll('.return-btn').forEach(btn => {
-                                btn.addEventListener('click', async () => {
-                                    if (!confirm('Return this book?')) return;
-                                    const res = await fetch('/borrow-record/' + btn.dataset.recordId + '/return', { method: 'PATCH' });
-                                    window.location.reload()
-                                });
+                    <script>
+                        document.querySelectorAll('.return-btn').forEach(btn => {
+                            btn.addEventListener('click', async () => {
+                                if (!confirm('Return this book?')) return;
+                                const res = await fetch('/borrow-record/' + btn.dataset.recordId + '/return', { method: 'PATCH' });
+                                window.location.reload()
                             });
-                        </script>
+                        });
+                    </script>
+                    <%- include('../partials/footer') %>

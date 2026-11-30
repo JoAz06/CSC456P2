@@ -1,4 +1,5 @@
 const borrowRecordService = require('../services/borrowRecordService');
+const userService = require('../services/userService');
 const Logger = require('../logger');
 
 function sendError(res, err) {
@@ -29,8 +30,8 @@ exports.addToCard = async (req, res) => {
 
 exports.borrowForUser = async (req, res) => {
     try {
-        Logger.log('CONTROLLER', 'Borrow book : ' + req.body.bookId + ' for user : ' + req.body.userId);
-        const record = await borrowRecordService.borrowForUser(req.body.userId, req.body.bookId);
+        Logger.log('CONTROLLER', 'Borrow book : ' + req.body.bookId + ' for user : ' + req.user.id);
+        const record = await borrowRecordService.borrowForUser(req.user.id, req.body.bookId);
         res.status(201).json(record);
     } catch (err) {
         sendError(res, err);
@@ -50,6 +51,15 @@ exports.getOne = async (req, res) => {
 exports.returnOne = async (req, res) => {
     try {
         Logger.log('CONTROLLER', 'Return borrow record with ID : ' + req.params.recordId);
+        if (req.user.role !== 'admin') {
+            const me = await userService.getOne(req.user.id);
+            const isMine = me.libraryCard.borrowList.some(id => id.toString() === req.params.recordId);
+            if (!isMine) {
+                const forbidden = new Error('You can only return your own books');
+                forbidden.statusCode = 403;
+                throw forbidden;
+            }
+        }
         const record = await borrowRecordService.returnOne(req.params.recordId);
         res.status(200).json(record);
     } catch (err) {

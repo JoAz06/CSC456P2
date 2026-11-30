@@ -1,0 +1,71 @@
+<%- include('../partials/header') %>
+<h1>Hello, <%= user.name || user.email %></h1>
+
+<% if (user.role === 'admin') { %>
+  <div class="stats">
+    <div><strong><%= totalBooks %></strong> books</div>
+    <div><strong><%= totalBooks - borrowedBooks %></strong> available</div>
+    <div><strong><%= borrowedBooks %></strong> borrowed</div>
+    <div><strong><%= members %></strong> members</div>
+  </div>
+
+  <h2>Books currently borrowed</h2>
+  <% if (loans.length === 0) { %>
+    <p>No books are borrowed right now.</p>
+  <% } else { %>
+    <table>
+      <tr><th>Book</th><th>Member</th><th>Borrowed on</th><th></th></tr>
+      <% loans.forEach(l => { %>
+        <tr>
+          <td><a href="/book/<%= l.record.book.isbn %>"><%= l.record.book.title %></a></td>
+          <td><%= l.member %></td>
+          <td><%= l.record.borrowDate.toDateString() %></td>
+          <td><button data-method="PATCH" data-url="/borrow-record/<%= l.record._id %>/return" data-confirm="Mark this book as returned?">Return</button></td>
+        </tr>
+      <% }) %>
+    </table>
+  <% } %>
+  <p><a class="button" href="/book">Manage books</a> <a class="button" href="/account/register">Add member</a></p>
+
+<% } else { %>
+  <h2>My borrowed books</h2>
+  <% if (loans.length === 0) { %>
+    <p>You have no borrowed books. <a href="/book">Browse the books</a>.</p>
+  <% } else { %>
+    <table>
+      <tr><th>Book</th><th>Author</th><th>Borrowed on</th><th></th></tr>
+      <% loans.forEach(r => { %>
+        <tr>
+          <td><a href="/book/<%= r.book.isbn %>"><%= r.book.title %></a></td>
+          <td><%= r.book.author %></td>
+          <td><%= r.borrowDate.toDateString() %></td>
+          <td><button data-method="PATCH" data-url="/borrow-record/<%= r._id %>/return" data-confirm="Return this book?">Return</button></td>
+        </tr>
+      <% }) %>
+    </table>
+  <% } %>
+<% } %>
+<script>
+document.querySelectorAll('[data-method]').forEach(el => {
+  const isForm = el.tagName === 'FORM';
+  el.addEventListener(isForm ? 'submit' : 'click', async (e) => {
+    e.preventDefault();
+    if (el.dataset.confirm && !confirm(el.dataset.confirm)) return;
+    const opts = { method: el.dataset.method, headers: { 'Content-Type': 'application/json' } };
+    if (isForm) opts.body = JSON.stringify(Object.fromEntries(new FormData(el)));
+    else if (el.dataset.body) opts.body = el.dataset.body;
+    try {
+      const res = await fetch(el.dataset.url, opts);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || 'Request failed');
+        return;
+      }
+      location.reload();
+    } catch (err) {
+      alert('Network error');
+    }
+  });
+});
+</script>
+<%- include('../partials/footer') %>

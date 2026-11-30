@@ -93,8 +93,7 @@ exports.addGenre = async (bookisbn, genreName) => {
             { $addToSet: { genres:  genre._id } },
             {returnDocument: 'after', runValidators: true}).populate('genres','-books');
         if (!updatedBook) throw createError('No Book with ISBN : ' + bookisbn, 404);
-        genre.books.push(updatedBook._id);
-        await genre.save();
+        await Genre.updateOne({ _id: genre._id }, { $addToSet: { books: updatedBook._id } });
         return updatedBook;
     }
     catch (err) {

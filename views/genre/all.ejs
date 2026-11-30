@@ -1,18 +1,18 @@
 <%- include('../partials/header') %>
-    <h1>Add Genre</h1>
+    <h1>Genres</h1>
 
     <% if (typeof error !=='undefined' && error) { %>
         <p class="error">
             <%= error %>
         </p>
         <% } %>
-
+            <% if (user.role === 'admin') { %>
             <form method="POST" action="/genre">
                 <input name="name" placeholder="Name" required>
                 <input name="description" placeholder="Description">
                 <button type="submit">Add</button>
             </form>
-
+            <% } %>
             <div>
                 <% genres.forEach(genre=> { %>
                     <div class="user">
@@ -29,33 +29,32 @@
                                     <% }) %>
                             </ul>
                         </ul>
+                        <% if (user.role === 'admin') { %>
                         <input placeholder="Description" value="<%= genre.description %>">
-                        <button class="update-btn" data-name="<%= genre.name %>">Update</button>
-                        <button class="delete-btn" data-name="<%= genre.name %>">Delete</button>
+                        <button class="update-btn" data-name="<%= encodeURIComponent(genre.name) %>">Update</button>
+                        <button class="delete-btn" data-name="<%= encodeURIComponent(genre.name) %>">Delete</button>
+                        <% } %>
                     </div>
                     <% }) %>
             </div>
+            <script>
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        if (!confirm('Delete this genre?')) return;
+                        const res = await fetch('/genre/' + btn.dataset.name, { method: 'DELETE' });
+                        window.location.reload()
+                    });
+                });
+
+                document.querySelectorAll('.update-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const res = await fetch('/genre/' + btn.dataset.name, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ description: btn.previousElementSibling.value })
+                        });
+                        window.location.reload()
+                    });
+                });
+            </script>
             <%- include('../partials/footer') %>
-                </body>
-
-                </html>
-                <script>
-                    document.querySelectorAll('.delete-btn').forEach(btn => {
-                        btn.addEventListener('click', async () => {
-                            if (!confirm('Delete this genre?')) return;
-                            const res = await fetch('/genre/' + btn.dataset.name, { method: 'DELETE' });
-                            window.location.reload()
-                        });
-                    });
-
-                    document.querySelectorAll('.update-btn').forEach(btn => {
-                        btn.addEventListener('click', async () => {
-                            const res = await fetch('/genre/' + btn.dataset.name, {
-                                method: 'PUT',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ description: btn.previousElementSibling.value })
-                            });
-                            window.location.reload()
-                        });
-                    });
-                </script>
