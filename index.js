@@ -33,7 +33,7 @@ module.exports = { populateUser };
 
 async function main() {
     try {
-        await mongoose.connect('mongodb://localhost:27017/LibraryDB');
+        await mongoose.connect(process.env.CONNECTION_STRING);
         console.log('MongoDB connected');
 
         const genreRouter = require('./routes/genreRoute');
